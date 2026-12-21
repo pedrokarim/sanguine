@@ -1,0 +1,9 @@
+# Réglages de pnpm. Depuis pnpm 11, le champ "pnpm" de package.json n'est plus lu : les
+# réglages vivent ici.
+
+# Une version publiée il y a moins d'un jour est refusée (réglage par défaut de pnpm 12).
+# Un paquet compromis est presque toujours retiré du registre dans les heures qui suivent :
+# ce délai suffit à ne pas l'installer. Ne pas ajouter d'exception ici pour aller plus vite.
+
+overrides:
+  source-map-js: '>=1.2.2'
