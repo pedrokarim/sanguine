@@ -9,8 +9,9 @@ WORKDIR /app
 RUN corepack enable
 
 # Les dépendances sont copiées seules d'abord : tant que le lockfile ne change pas,
-# Docker réutilise cette couche et le build ne réinstalle rien.
-COPY package.json pnpm-lock.yaml ./
+# Docker réutilise cette couche et le build ne réinstalle rien. pnpm-workspace.yaml porte les
+# surcharges : sans lui, `--frozen-lockfile` refuse un lockfile qui les mentionne.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
