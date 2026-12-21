@@ -19,7 +19,7 @@ export default defineConfig({
     outDir: 'dist-planche',
     assetsInlineLimit: 100_000_000,
     cssCodeSplit: false,
-    rollupOptions: {
+    rolldownOptions: {
       input: { planche: 'planche.html', og: 'og.html' },
       output: {
         entryFileNames: '[name].[hash].js',

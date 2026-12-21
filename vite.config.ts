@@ -9,7 +9,7 @@ export default defineConfig({
     assetsInlineLimit: 100_000_000, // tout inliner : on veut un dossier dist minimal
     cssCodeSplit: false,
     reportCompressedSize: true,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         entryFileNames: 'sanguine.[hash].js',
         assetFileNames: 'sanguine.[hash].[ext]',

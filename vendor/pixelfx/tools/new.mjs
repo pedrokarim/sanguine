@@ -2,7 +2,7 @@
 // Start a new effect from a template: node tools/new.mjs <category>/<name> [--loop]
 // Writes src/fx/<category>/<name>.js and renders it once.
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { FX_DIR } from "./lib/fxlib.mjs";
 
@@ -12,10 +12,6 @@ if (!id || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(id)) {
   process.exit(1);
 }
 const file = join(FX_DIR, id + ".js");
-if (existsSync(file)) {
-  console.error(`${file} already exists`);
-  process.exit(1);
-}
 const name = id.split("/")[1].replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 const body = loop
   ? `  // a loop: everything is a function of the phase, so t = 0 and t = duration match
@@ -57,5 +53,13 @@ ${body}
 }
 `;
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, src);
+// Le drapeau « wx » refuse d'écraser un fichier existant dans le même appel système : un
+// test existsSync() séparé laissait une fenêtre entre la vérification et l'écriture.
+try {
+  writeFileSync(file, src, { flag: "wx" });
+} catch (e) {
+  if (e.code !== "EEXIST") throw e;
+  console.error(`${file} already exists`);
+  process.exit(1);
+}
 console.log(`wrote ${file}\nnext: node tools/render.mjs ${id}   then look at records/${id}/contact.png`);

@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: '22'
+  NODE_VERSION: '24'
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -33,10 +33,18 @@ jobs:
     name: Dépendances
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      # `persist-credentials: false` sur chaque checkout : sinon le jeton du dépôt reste
+      # écrit dans .git/config pendant tout le job, à la portée de n'importe quel script
+      # d'installation. Aucune étape n'a besoin de parler à GitHub après le clone.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Pas de cache des paquets : un cache empoisonné par une autre branche servirait ici
+      # des fichiers que le lockfile n'a jamais vus. L'installation complète prend 2 s.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
 
       # corepack est fourni avec Node : installer pnpm par une action tierce ajouterait
       # au projet exactement le genre de dépendance que cet audit cherche à surveiller.
@@ -96,10 +104,13 @@ jobs:
     name: Code et artefact
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
@@ -169,7 +180,9 @@ jobs:
     name: En-têtes de sécurité
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # On teste l'image réelle, pas le fichier de conf. `add_header` n'est pas hérité
       # par un `location` qui déclare le sien : la conf peut sembler juste et ne rien
@@ -216,8 +229,9 @@ jobs:
     name: Convention des commits
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Vérifier les messages de la poussée
@@ -260,8 +274,9 @@ jobs:
     name: Secrets et fichiers privés
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0   # l'historique entier : un secret retiré reste dans les commits
 
       - name: Aucun secret dans l'historique

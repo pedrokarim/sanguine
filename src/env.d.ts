@@ -17,3 +17,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/**
+ * Feuilles de style importées pour leur seul effet (`import './ui/style.css'`), que Vite
+ * injecte dans le bundle. Depuis TypeScript 6, `noUncheckedSideEffectImports` est actif par
+ * défaut et refuse un import sans déclaration : celle-ci suffit, sans charger `vite/client`.
+ */
+declare module '*.css';

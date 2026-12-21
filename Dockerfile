@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Étape 1 — build
 # ---------------------------------------------------------------------------
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 RUN corepack enable
@@ -30,7 +30,7 @@ RUN pnpm planche
 # ---------------------------------------------------------------------------
 # Le jeu est 100 % statique : ni Node, ni base de données, ni variable d'environnement
 # à l'exécution. L'image finale ne contient donc que nginx et ~170 ko de fichiers.
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.30-alpine AS runtime
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
